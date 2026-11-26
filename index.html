@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колесо Фортуны: «Господь, направь!» — Квест по проповеди (1 Кор. 14:6)</title>
+<style>
+  :root {
+    --bg: #f7f3ec;
+    --paper: #fffdf9;
+    --ink: #2b2622;
+    --muted: #6f655c;
+    --line: #e6ddd0;
+    --gold: #b7791f;
+    --gold-bright: #f59e0b;
+    --c1: #c26a12; --c1-soft: #fdf1e3; /* Откровение */
+    --c2: #1f7a6d; --c2-soft: #e5f4f1; /* Познание */
+    --c3: #8a3b78; --c3-soft: #f6e9f3; /* Пророчество */
+    --c4: #2b5f9e; --c4-soft: #e7eff9; /* Учение */
+    --c5: #5b6b2e; --c5-soft: #eff3e2; /* Служение */
+    --serif: Georgia, "Times New Roman", "PT Serif", serif;
+    --sans: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HERO */
+  .hero {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 214, 150, 0.32), transparent 65%),
+      linear-gradient(160deg, #2d241d 0%, #4a3628 55%, #6b4a2e 100%);
+    color: #fbf4e8;
+    padding: 36px 20px 42px;
+    text-align: center;
+    border-bottom: 3px solid #d4a359;
+  }
+  .hero .kicker {
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #f1cf94;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: clamp(26px, 4.5vw, 42px);
+    margin: 0 auto 10px;
+    line-height: 1.15;
+  }
+  .hero p {
+    max-width: 680px;
+    margin: 0 auto;
+    color: #f0dec2;
+    font-size: 15.5px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 18px 50px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 28px;
+    align-items: start;
+    flex: 1;
+  }
+
+  /* WHEEL CARD */
+  .wheel-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 20px 28px;
+    box-shadow: 0 10px 30px rgba(60, 40, 20, 0.07);
+    text-align: center;
+    position: relative;
+  }
+
+  .controls-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sound-btn {
+    background: #f4efe7;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .sound-btn:hover { background: #ebe2d3; }
+
+  .spin-counter {
+    font-size: 13.5px;
+    color: var(--muted);
+    background: #fbf7f0;
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .wheel-stage {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1 / 1;
+    margin: 8px auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#wheelCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(45, 30, 15, 0.18));
+  }
+
+  /* POINTER / CLAPPER AT TOP */
+  .pointer-wrap {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 44px;
+    height: 54px;
+    transform-origin: 50% 10px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.28));
+  }
+
+  /* CENTER HUB BUTTON */
+  .hub-btn {
+    position: absolute;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 4px solid #fffdf9;
+    background: radial-gradient(circle at 30% 30%, #f59e0b, #b7791f);
+    color: #fff;
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 2px 4px rgba(255,255,255,0.45);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    padding: 4px;
+  }
+  .hub-btn:hover:not(:disabled) {
+    transform: scale(1.06);
+    box-shadow: 0 8px 22px rgba(183, 121, 31, 0.45);
+  }
+  .hub-btn:active:not(:disabled) { transform: scale(0.97); }
+  .hub-btn:disabled { cursor: not-allowed; opacity: 0.85; }
+
+  .spin-main-btn {
+    background: linear-gradient(135deg, #e02424, #9b1c1c);
+    color: #fff;
+    border: 2px solid #fca5a5;
+    border-radius: 999px;
+    padding: 20px 46px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(220, 38, 38, 0.38);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .spin-main-btn:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02);
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: 0 14px 32px rgba(220, 38, 38, 0.48);
+  }
+  .spin-main-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .spin-main-btn:disabled {
+    background: #b5a99a;
+    border-color: transparent;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* QUEST RESULT PANEL */
+  .quest-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .quest-card {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(60, 40, 20, 0.08);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .quest-card.highlight {
+    animation: popCard 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popCard {
+    0% { transform: scale(0.96); }
+    60% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+
+  .quest-banner {
+    padding: 18px 24px;
+    background: #f5ece0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .quest-badge {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.75);
+  }
+  .quest-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .quest-body {
+    padding: 24px;
+  }
+  .quest-title {
+    font-family: var(--serif);
+    font-size: 25px;
+    line-height: 1.25;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .quest-desc {
+    font-size: 16px;
+    margin: 0 0 16px;
+    color: #3c352f;
+  }
+
+  .scripture-box {
+    background: #fbf7f0;
+    border-left: 4px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15.5px;
+    color: #463b32;
+    margin-bottom: 18px;
+  }
+  .scripture-box cite {
+    display: block;
+    font-style: normal;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-top: 5px;
+  }
+
+  .step-box {
+    background: #f4efe7;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 14.5px;
+    margin-bottom: 20px;
+  }
+  .step-box strong { color: var(--ink); }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn-action {
+    flex: 1 1 auto;
+    min-width: 140px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-action:hover {
+    background: #fbf7f0;
+    border-color: #cbbba4;
+  }
+  .btn-action.primary {
+    background: var(--c5);
+    border-color: var(--c5);
+    color: #fff;
+  }
+  .btn-action.primary:hover {
+    background: #4b5924;
+  }
+  .btn-action.done {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: #fff;
+  }
+
+  /* HISTORY / SAVED QUESTS */
+  .log-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: 0 4px 16px rgba(60, 40, 20, 0.04);
+  }
+  .log-card h3 {
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: 19px;
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .log-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .log-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fbf7f0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .log-item.completed span.txt {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .log-item button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 2px 6px;
+  }
+  .empty-log {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  /* CONFETTI CANVAS */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2d241d;
+    color: #fbf4e8;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 1000;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+    background: #f3ede2;
+  }
+
+  .mobile-backdrop {
+    display: none;
+  }
+  .mobile-sheet-close {
+    display: none;
+  }
+
+  @media (max-width: 860px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+    .wheel-stage {
+      max-width: 360px;
+    }
+
+    .mobile-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 22, 15, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+    .mobile-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .quest-card.mobile-popup {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 950;
+      margin: 0;
+      border-radius: 24px 24px 0 0;
+      border-bottom: none;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 -14px 40px rgba(30, 20, 10, 0.35);
+      animation: slideUpSheet 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUpSheet {
+      0% {
+        transform: translateY(105%);
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .quest-card.mobile-popup .mobile-sheet-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+<div class="toast" id="toast">Скопировано в буфер обмена!</div>
+<div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+<header class="hero">
+  <h1>Колесо Фортуны: «Господь, направь!»</h1>
+</header>
+
+<main class="container">
+  <!-- LEFT: WHEEL -->
+  <section class="wheel-panel">
+    <div class="controls-top">
+      <button class="sound-btn" id="soundToggle" type="button" title="Включить или выключить звук трещотки">
+        🔊 Звук трещотки: ВКЛ
+      </button>
+      <div class="spin-counter">Бросков: <strong id="spinCount">0</strong></div>
+    </div>
+
+    <div style="margin: 6px 0 22px;">
+      <button class="spin-main-btn" id="mainSpinBtn" type="button">
+        «Господь, направь!»
+      </button>
+    </div>
+
+    <div class="wheel-stage">
+      <!-- Clapper / Pointer -->
+      <div class="pointer-wrap" id="pointer">
+        <svg viewBox="0 0 44 54" width="44" height="54">
+          <path d="M22 52 L6 16 A16 16 0 1 1 38 16 Z" fill="#d9381e" stroke="#fffdf9" stroke-width="3"/>
+          <circle cx="22" cy="16" r="5" fill="#fffdf9"/>
+        </svg>
+      </div>
+
+      <canvas id="wheelCanvas" width="600" height="600"></canvas>
+
+      <button class="hub-btn" id="hubSpinBtn" type="button">КРУТИТЬ!</button>
+    </div>
+  </section>
+
+  <!-- RIGHT: QUEST CARD + HISTORY -->
+  <section class="quest-panel">
+    <div class="quest-card" id="questCard">
+      <div class="quest-banner" id="questBanner">
+        <span class="quest-badge" id="questCategory">Ожидание броска</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="quest-icon" id="questIcon">✨</span>
+          <button type="button" class="mobile-sheet-close" id="closeMobileSheet" title="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="quest-body">
+        <h2 class="quest-title" id="questTitle">Нажмите «Крутить», чтобы получить задание на день грядущий</h2>
+        <p class="quest-desc" id="questDesc">
+          На колесе собраны 10 практических заданий из проповеди «Откровение, познание, пророчество и учение». Когда стрелка остановится, здесь появится ваша персональная карточка-напоминалка.
+        </p>
+        <div class="scripture-box" id="questScripture">
+          «…какую принесу вам пользу, когда не изъяснюсь вам или откровением, или познанием, или пророчеством, или учением?»
+          <cite>1 Коринфянам 14:6</cite>
+        </div>
+        <div class="step-box" id="questStep">
+          <strong>Совет:</strong> включите звук на компьютере или телефоне — колесо щёлкает, как настоящая деревянная трещотка!
+        </div>
+        <div class="card-actions" id="cardActions" style="display:none;">
+          <button class="btn-action primary" id="acceptBtn" type="button">✅ Принять в мой список</button>
+          <button class="btn-action" id="copyBtn" type="button">📋 Скопировать карточку</button>
+          <button class="btn-action" id="downloadBtn" type="button">🖼️ Скачать карточку (PNG)</button>
+          <button class="btn-action" id="backToWheelBtn" type="button" style="background:#f4efe7;border-color:#cbbba4;width:100%;">↩️ Назад к рулетке (крутить ещё)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-card">
+      <h3>
+        <span>Мои принятые квесты</span>
+        <button id="clearLogBtn" type="button" style="border:none;background:none;color:var(--muted);font-size:13px;cursor:pointer;">Очистить</button>
+      </h3>
+      <ul class="log-list" id="logList"></ul>
+      <p class="empty-log" id="emptyLog">Пока пусто. Крутите колесо и добавьте выпавшее задание!</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Составлено по конспекту проповеди «Откровение, познание, пророчество и учение» (1 Кор. 14:6)
+</footer>
+
+<script>
+// ==================== 1. ДАННЫЕ СЕКТОРОВ ИЗ КОНСПЕКТА ====================
+const SECTORS = [
+  {
+    short: "Стихи в Пс. 118",
+    category: "I. Откровение · Домашнее задание",
+    icon: "📜",
+    color: "#c26a12",
+    soft: "#fdf1e3",
+    title: "Выписать стихи со словом «откровение» из Псалма 118",
+    desc: "Главное домашнее задание проповеди: пройдите 118-й псалом, найдите стихи со словом «откровение» и запишите их от руки, размышляя над каждым.",
+    verse: "«Блаженны хранящие откровения Его, всем сердцем ищущие Его».",
+    ref: "Псалом 118:2",
+    step: "Возьмите блокнот, откройте Псалом 118 и выпишите стихи со словом «откровение» на день грядущий."
+  },
+  {
+    short: "Служение в радости",
+    category: "V. Служение · Римлянам 12",
+    icon: "🤝",
+    color: "#5b6b2e",
+    soft: "#eff3e2",
+    title: "Сделать одно доброе дело от всего сердца",
+    desc: "Служение Богу и ближним обретает силу, когда мы вкладываем в него усердие, искренность и радушие, не ожидая ничего взамен.",
+    verse: "«…раздаватель ли, раздавай в простоте; начальник ли, начальствуй с усердием; благотворитель ли, благотвори с радушием».",
+    ref: "Римлянам 12:1, 8",
+    step: "Выберите в день грядущий одного человека из семьи, общины или соседей и помогите ему конкретным делом с радостью и без суеты."
+  },
+  {
+    short: "Молитва Еф. 1:17",
+    category: "I. Откровение · Молитва Павла",
+    icon: "🙏",
+    color: "#d97706",
+    soft: "#fef3c7",
+    title: "Ежедневно молиться по Ефесянам 1:17–23",
+    desc: "Читайте молитву апостола Павла так, словно Господь обращается лично к вам. Просите Святого Духа снять покров непонимания и просветить очи вашего сердца.",
+    verse: "«…чтобы Бог Господа нашего Иисуса Христа, Отец славы, дал вам Духа премудрости и откровения к познанию Его, и просветил очи сердца вашего».",
+    ref: "Ефесянам 1:17–18",
+    step: "Поставьте будильник или закладку в Библии на Еф. 1:17–23 и читайте этот отрывок вслух каждое утро 7 дней."
+  },
+  {
+    short: "Слово утешения",
+    category: "III. Пророчество · Назидание",
+    icon: "💌",
+    color: "#8a3b78",
+    soft: "#f6e9f3",
+    title: "Ободрить и утешить брата или сестру",
+    desc: "Истинное пророчество всегда несёт Божью любовь, назидает, увещевает и утешает. Помолитесь, кого из общины сейчас нужно поддержать, и напишите или скажите этому человеку тёплое слово.",
+    verse: "«А кто пророчествует, тот говорит людям в назидание, увещание и утешение».",
+    ref: "1 Коринфянам 14:3",
+    step: "Вспомните одного человека из церкви, помолитесь за него 2 минуты и отправьте ему ободряющее сообщение."
+  },
+  {
+    short: "Моё место в Теле",
+    category: "V. Служение · Римлянам 12",
+    icon: "🧩",
+    color: "#3f6212",
+    soft: "#ecfccb",
+    title: "Перечитать Римлянам 12 и найти своё служение",
+    desc: "В Теле Христовом у каждого своё дарование: пророчество, служение, учение, увещевание, раздавание, благотворение. Определите, в чём ваше призвание и какую «цену» усилия вы готовы платить.",
+    verse: "«Итак умоляю вас, братия, милосердием Божиим, представьте тела ваши в жертву живую, святую, благоугодную Богу, для разумного служения вашего».",
+    ref: "Римлянам 12:1",
+    step: "Прочитайте Римлянам 12:1–13 и отметьте 1 конкретное дело, которым вы послужите общине в день грядущий."
+  },
+  {
+    short: "Познание на деле",
+    category: "II. Познание · Опыт",
+    icon: "👣",
+    color: "#1f7a6d",
+    soft: "#e5f4f1",
+    title: "Проверить одно место Писания на практике",
+    desc: "Познание — это свидетельство Божьей славы на опыте. Выберите одно библейское повеление (например, не отвечать обидой на резкие слова или помолиться за больного) и примените его в жизни.",
+    verse: "«Сын ничего не может творить Сам от Себя, если не увидит Отца творящего».",
+    ref: "Иоанна 5:19",
+    step: "Выберите одну практическую ситуацию сегодня и сознательно поступите по Слову Божьему, наблюдая за результатом."
+  },
+  {
+    short: "Оградить от суеты",
+    category: "I. Откровение · Тишина",
+    icon: "🕯️",
+    color: "#b45309",
+    soft: "#fffbeb",
+    title: "Устроить 20 минут тишины без суеты и телефона",
+    desc: "В суете человек не успевает углубиться в духовное и «переварить» духовную пищу. Как молился Давид, отвратите очи от суеты, чтобы услышать Бога.",
+    verse: "«Отврати очи мои, чтобы не видеть суеты; животвори меня на пути Твоём».",
+    ref: "Псалом 118:37",
+    step: "Отложите телефон в другую комнату на 20 минут, откройте Писание и поразмышляйте над одним прочитанным отрывком."
+  },
+  {
+    short: "Игра «Богослов»",
+    category: "IV. Учение · Разбор",
+    icon: "🎓",
+    color: "#2b5f9e",
+    soft: "#e7eff9",
+    title: "Пройти разбор и повторить учение из проповеди",
+    desc: "Учение помогает сложить разрозненные истины в цельную картину, как пазл. Перечитайте конспект проповеди и пройдите тест или обсудите главный вывод с кем-то из домашних.",
+    verse: "«Учитель ли, — в учении».",
+    ref: "Римлянам 12:7",
+    step: "Откройте полный или краткий конспект проповеди и перескажите своими словами 4 основания здоровой церкви."
+  },
+  {
+    short: "Помолиться за семью",
+    category: "III. Пророчество · Ходатайство",
+    icon: "🕊️",
+    color: "#701a75",
+    soft: "#fae8ff",
+    title: "Встать в молитву за близких или семью из общины",
+    desc: "В проповеди звучало свидетельство о том, как молитва открывает сердца и восстанавливает контакт с людьми. Помолитесь за тех, кому сейчас особенно нужна Божья защита и мир.",
+    verse: "«Воззови ко Мне — и Я отвечу тебе, покажу тебе великое и недоступное, чего ты не знаешь».",
+    ref: "Иеремия 33:3",
+    step: "Запишите имена 2–3 человек или семей, за которых Господь побуждает молиться, и благословите их в молитве."
+  },
+  {
+    short: "Откровение о Христе",
+    category: "I. Откровение · Центр веры",
+    icon: "✝️",
+    color: "#9a3412",
+    soft: "#ffedd5",
+    title: "Поразмышлять о кресте и воскресении Иисуса",
+    desc: "Самое глубокое и сильное откровение — о Сыне Божьем, Который умер за меня и воскрес на третий день. Пропустите эту истину через сердце, чтобы жить в новом сознании.",
+    verse: "«А нам Бог открыл это Духом Своим; ибо Дух всё проницает, и глубины Божии».",
+    ref: "1 Коринфянам 2:10",
+    step: "Поблагодарите Иисуса в молитве за то, что Его жертва изменила лично в вашей жизни."
+  }
+];
+
+// ==================== 2. ЗВУК ТРЕЩОТКИ (WEB AUDIO API) ====================
+class RatchetAudio {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+  tick(speedRatio = 1) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const now = this.ctx.currentTime;
+    // Щелчок деревянного язычка трещотки
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "triangle";
+    const baseFreq = 260 + Math.min(220, speedRatio * 140);
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.038);
+
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  }
+  win() {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach((freq, idx) => {
+      const now = this.ctx.currentTime + idx * 0.09;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    });
+  }
+}
+const sound = new RatchetAudio();
+
+// ==================== 3. ОТРИСОВКА КОЛЕСА НА CANVAS ====================
+const canvas = document.getElementById("wheelCanvas");
+const ctx = canvas.getContext("2d");
+const pointerEl = document.getElementById("pointer");
+
+let currentAngle = 0; // в радианах
+let angularVelocity = 0;
+let isSpinning = false;
+let lastTickIndex = -1;
+let currentSector = null;
+let spinCount = 0;
+
+const N = SECTORS.length;
+const ARC = (Math.PI * 2) / N;
+
+function drawWheel() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const outerR = w / 2 - 14;
+  const innerR = outerR - 18;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Внешний деревянно-золотой обод
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR + 8, 0, Math.PI * 2);
+  ctx.fillStyle = "#3c2a1e";
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#e3b86b";
+  ctx.stroke();
+  ctx.restore();
+
+  // Сектора
+  for (let i = 0; i < N; i++) {
+    const start = currentAngle + i * ARC;
+    const end = start + ARC;
+    const sec = SECTORS[i];
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, innerR, start, end);
+    ctx.closePath();
+    ctx.fillStyle = sec.color;
+    ctx.fill();
+
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#fffdf9";
+    ctx.stroke();
+
+    // Текст и иконка внутри сектора
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + ARC / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 17px -apple-system, Segoe UI, Roboto, sans-serif";
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 4;
+    ctx.fillText(sec.short, innerR - 42, 6);
+
+    ctx.font = "22px sans-serif";
+    ctx.fillText(sec.icon, innerR - 12, 8);
+    ctx.restore();
+  }
+
+  // Декоративные штифты на ободе (для визуального эффекта трещотки)
+  for (let i = 0; i < N; i++) {
+    const pinAngle = currentAngle + i * ARC;
+    const px = cx + Math.cos(pinAngle) * (innerR + 7);
+    const py = cy + Math.sin(pinAngle) * (innerR + 7);
+
+    ctx.beginPath();
+    ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffd58f";
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#5c3d1e";
+    ctx.stroke();
+  }
+}
+
+function getSectorAtTop(angle) {
+  // Стрелка находится сверху: угол -Math.PI / 2 (или 3 * Math.PI / 2)
+  const topAngle = (Math.PI * 1.5 - angle) % (Math.PI * 2);
+  const normalized = (topAngle + Math.PI * 2) % (Math.PI * 2);
+  return Math.floor(normalized / ARC) % N;
+}
+
+function animateClapper(intensity) {
+  const deg = Math.min(28, 12 + intensity * 18);
+  pointerEl.style.transform = `translateX(-50%) rotate(-${deg}deg)`;
+  clearTimeout(pointerEl._t);
+  pointerEl._t = setTimeout(() => {
+    pointerEl.style.transform = "translateX(-50%) rotate(0deg)";
+  }, 65);
+}
+
+// ==================== 4. ФИЗИКА ВРАЩЕНИЯ ====================
+function startSpin() {
+  if (isSpinning) return;
+  sound.init();
+  isSpinning = true;
+  document.getElementById("mainSpinBtn").disabled = true;
+  document.getElementById("hubSpinBtn").disabled = true;
+
+  // Случайный мощный импульс
+  angularVelocity = 0.34 + Math.random() * 0.22;
+  lastTickIndex = getSectorAtTop(currentAngle);
+
+  requestAnimationFrame(stepWheel);
+}
+
+function stepWheel() {
+  if (!isSpinning) return;
+
+  currentAngle = (currentAngle + angularVelocity) % (Math.PI * 2);
+  // Плавное замедление с реалистичным докручиванием трещотки
+  angularVelocity *= 0.986;
+
+  const idx = getSectorAtTop(currentAngle);
+  if (idx !== lastTickIndex) {
+    lastTickIndex = idx;
+    sound.tick(angularVelocity * 2.5);
+    animateClapper(angularVelocity * 2);
+  }
+
+  drawWheel();
+
+  if (angularVelocity < 0.0018) {
+    isSpinning = false;
+    angularVelocity = 0;
+    document.getElementById("mainSpinBtn").disabled = false;
+    document.getElementById("hubSpinBtn").disabled = false;
+
+    spinCount++;
+    document.getElementById("spinCount").textContent = spinCount;
+
+    const winningIndex = getSectorAtTop(currentAngle);
+    onWin(SECTORS[winningIndex]);
+  } else {
+    requestAnimationFrame(stepWheel);
+  }
+}
+
+// ==================== 5. ОТОБРАЖЕНИЕ КАРТОЧКИ-НАПОМИНАЛКИ ====================
+function onWin(sec) {
+  currentSector = sec;
+  sound.win();
+  launchConfetti();
+
+  const card = document.getElementById("questCard");
+  const banner = document.getElementById("questBanner");
+  const cat = document.getElementById("questCategory");
+  const icon = document.getElementById("questIcon");
+  const title = document.getElementById("questTitle");
+  const desc = document.getElementById("questDesc");
+  const scripture = document.getElementById("questScripture");
+  const step = document.getElementById("questStep");
+  const actions = document.getElementById("cardActions");
+  const acceptBtn = document.getElementById("acceptBtn");
+
+  card.style.borderColor = sec.color;
+  banner.style.background = sec.soft;
+  cat.textContent = sec.category;
+  cat.style.color = sec.color;
+  icon.textContent = sec.icon;
+  title.textContent = sec.title;
+  desc.textContent = sec.desc;
+
+  scripture.style.borderLeftColor = sec.color;
+  scripture.innerHTML = `${sec.verse}<cite style="color:${sec.color}">${sec.ref}</cite>`;
+  step.innerHTML = `<strong>Первый шаг на сегодня:</strong> ${sec.step}`;
+
+  actions.style.display = "flex";
+  acceptBtn.classList.remove("done");
+  acceptBtn.textContent = "✅ Принять в мой список";
+
+  card.classList.remove("highlight", "mobile-popup");
+  void card.offsetWidth;
+
+  if (window.innerWidth <= 860) {
+    card.scrollTop = 0;
+    card.classList.add("mobile-popup");
+    document.getElementById("mobileBackdrop").classList.add("active");
+  } else {
+    card.classList.add("highlight");
+  }
+}
+
+function closeMobileQuestSheet() {
+  document.getElementById("questCard").classList.remove("mobile-popup");
+  document.getElementById("mobileBackdrop").classList.remove("active");
+}
+
+function backToWheel() {
+  closeMobileQuestSheet();
+  const wheelPanel = document.querySelector(".wheel-panel");
+  if (wheelPanel) {
+    wheelPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// ==================== 6. СОХРАНЕНИЕ СПИСКА КВЕСТОВ ====================
+let savedQuests = [];
+try {
+  savedQuests = JSON.parse(localStorage.getItem("gospod_naprav_quests") || "[]");
+} catch (e) { savedQuests = []; }
+
+function saveToStorage() {
+  try {
+    localStorage.setItem("gospod_naprav_quests", JSON.stringify(savedQuests));
+  } catch (e) {}
+}
+
+function renderLog() {
+  const list = document.getElementById("logList");
+  const empty = document.getElementById("emptyLog");
+  list.innerHTML = "";
+  if (savedQuests.length === 0) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+  savedQuests.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.className = "log-item" + (item.done ? " completed" : "");
+    li.innerHTML = `
+      <span class="txt">${item.icon} <strong>${item.title}</strong> <em>(${item.ref})</em></span>
+      <div>
+        <button type="button" title="Отметить выполненным" onclick="toggleQuest(${index})">${item.done ? "☑️" : "⬜"}</button>
+        <button type="button" title="Удалить" onclick="removeQuest(${index})">✕</button>
+      </div>
+    `;
+    list.appendChild(li);
+  });
+}
+
+window.toggleQuest = function(index) {
+  savedQuests[index].done = !savedQuests[index].done;
+  saveToStorage();
+  renderLog();
+};
+
+window.removeQuest = function(index) {
+  savedQuests.splice(index, 1);
+  saveToStorage();
+  renderLog();
+};
+
+document.getElementById("acceptBtn").addEventListener("click", () => {
+  if (!currentSector) return;
+  const exists = savedQuests.some(q => q.title === currentSector.title);
+  if (!exists) {
+    savedQuests.unshift({
+      icon: currentSector.icon,
+      title: currentSector.title,
+      ref: currentSector.ref,
+      done: false
+    });
+    saveToStorage();
+    renderLog();
+  }
+  const btn = document.getElementById("acceptBtn");
+  btn.classList.add("done");
+  btn.textContent = "🎉 Квест в вашем списке!";
+  showToast("Квест добавлен в список на день грядущий!");
+});
+
+document.getElementById("clearLogBtn").addEventListener("click", () => {
+  savedQuests = [];
+  saveToStorage();
+  renderLog();
+});
+
+// ==================== 7. КОПИРОВАНИЕ И СКАЧИВАНИЕ КАРТОЧКИ (PNG) ====================
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  if (!currentSector) return;
+  const text = `🎡 Мой квест на день грядущий («Господь, направь!»):
+${currentSector.icon} ${currentSector.title}
+
+${currentSector.verse} (${currentSector.ref})
+
+👉 Первый шаг: ${currentSector.step}`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast("Карточка-напоминалка скопирована!"));
+  }
+});
+
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  if (!currentSector) return;
+  const c = document.createElement("canvas");
+  c.width = 900;
+  c.height = 560;
+  const g = c.getContext("2d");
+
+  // Фон карточки
+  g.fillStyle = "#fffdf9";
+  g.fillRect(0, 0, c.width, c.height);
+
+  // Верхняя плашка
+  g.fillStyle = currentSector.color;
+  g.fillRect(0, 0, c.width, 96);
+
+  g.fillStyle = "#ffffff";
+  g.font = "bold 22px -apple-system, Segoe UI, sans-serif";
+  g.fillText("🎡 КОЛЕСО ФОРТУНЫ: «ГОСПОДЬ, НАПРАВЬ!»", 42, 56);
+
+  // Категория
+  g.fillStyle = currentSector.color;
+  g.font = "bold 20px -apple-system, Segoe UI, sans-serif";
+  g.fillText(`${currentSector.icon}  ${currentSector.category.toUpperCase()}`, 42, 145);
+
+  // Заголовок квеста (с переносом строк)
+  g.fillStyle = "#2b2622";
+  g.font = "bold 32px Georgia, serif";
+  wrapText(g, currentSector.title, 42, 198, 816, 40);
+
+  // Стих
+  g.fillStyle = "#fbf7f0";
+  g.fillRect(42, 295, 816, 125);
+  g.fillStyle = currentSector.color;
+  g.fillRect(42, 295, 8, 125);
+
+  g.fillStyle = "#3d342c";
+  g.font = "italic 22px Georgia, serif";
+  wrapText(g, currentSector.verse, 68, 332, 770, 30);
+
+  g.fillStyle = currentSector.color;
+  g.font = "bold 19px -apple-system, Segoe UI, sans-serif";
+  g.fillText(currentSector.ref, 68, 404);
+
+  // Шаг
+  g.fillStyle = "#5b5148";
+  g.font = "20px -apple-system, Segoe UI, sans-serif";
+  wrapText(g, "Первый шаг: " + currentSector.step, 42, 464, 816, 28);
+
+  // Рамка
+  g.strokeStyle = currentSector.color;
+  g.lineWidth = 8;
+  g.strokeRect(4, 4, c.width - 8, c.height - 8);
+
+  const link = document.createElement("a");
+  link.download = "quest-gospod-naprav.png";
+  link.href = c.toDataURL("image/png");
+  link.click();
+  showToast("Карточка-напоминалка сохранена как картинка!");
+});
+
+function wrapText(context, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = context.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      context.fillText(line.trim(), x, curY);
+      line = words[n] + " ";
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  context.fillText(line.trim(), x, curY);
+}
+
+// ==================== 8. КОНФЕТТИ ====================
+function launchConfetti() {
+  const confCanvas = document.getElementById("confettiCanvas");
+  const cctx = confCanvas.getContext("2d");
+  confCanvas.width = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+
+  const colors = ["#c26a12", "#1f7a6d", "#8a3b78", "#2b5f9e", "#5b6b2e", "#f59e0b"];
+  const pieces = Array.from({ length: 75 }, () => ({
+    x: confCanvas.width * (0.3 + Math.random() * 0.4),
+    y: confCanvas.height * 0.45,
+    vx: (Math.random() - 0.5) * 14,
+    vy: -6 - Math.random() * 10,
+    size: 6 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25
+  }));
+
+  let frames = 0;
+  function tickConfetti() {
+    frames++;
+    cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35;
+      p.rot += p.vrot;
+      cctx.save();
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rot);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      cctx.restore();
+    });
+    if (frames < 95) {
+      requestAnimationFrame(tickConfetti);
+    } else {
+      cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+  }
+  requestAnimationFrame(tickConfetti);
+}
+
+// ==================== 9. СОБЫТИЯ ====================
+document.getElementById("mainSpinBtn").addEventListener("click", startSpin);
+document.getElementById("hubSpinBtn").addEventListener("click", startSpin);
+document.getElementById("closeMobileSheet").addEventListener("click", closeMobileQuestSheet);
+document.getElementById("mobileBackdrop").addEventListener("click", closeMobileQuestSheet);
+document.getElementById("backToWheelBtn").addEventListener("click", backToWheel);
+
+document.getElementById("soundToggle").addEventListener("click", (e) => {
+  sound.enabled = !sound.enabled;
+  e.target.textContent = sound.enabled ? "🔊 Звук трещотки: ВКЛ" : "🔇 Звук трещотки: ВЫКЛ";
+  if (sound.enabled) sound.tick(1);
+});
+
+drawWheel();
+renderLog();
+</script>
+</body>
+</html>
